@@ -2,18 +2,37 @@ package main
 
 import "fmt"
 
-func romanToInt(s string) int {
-	symbols := map[byte]int{
-		'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000,
+func symbols(b byte) int {
+	switch b {
+	case 'I':
+		return 1
+	case 'V':
+		return 5
+	case 'X':
+		return 10
+	case 'L':
+		return 50
+	case 'C':
+		return 100
+	case 'D':
+		return 500
+	case 'M':
+		return 1000
+	default:
+		return 0
 	}
+}
+
+func romanToInt(s string) int {
 	last := 0
 	res := 0
 	for i := 0; i < len(s); i++ {
-		res += symbols[s[i]]
-		if last < symbols[s[i]] {
+		curr := symbols(s[i])
+		res += curr
+		if last < curr {
 			res -= last * 2
 		}
-		last = symbols[s[i]]
+		last = curr
 	}
 	return res
 }
