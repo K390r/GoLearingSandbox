@@ -33,5 +33,5 @@ go.work.sum
 # .idea/
 .vscode/
 
-#Debug
-.mod
+#Debug File
+go.mod
