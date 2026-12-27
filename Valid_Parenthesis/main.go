@@ -29,8 +29,8 @@ func (this *Stack) Pop() {
 	this.top = this.top.Next
 }
 
-func (s *Stack) IsEmpty() bool {
-	return s.top == nil
+func (this *Stack) IsEmpty() bool {
+	return this.top == nil
 }
 
 func (this *Stack) Top() rune {
