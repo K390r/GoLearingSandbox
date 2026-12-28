@@ -2,44 +2,48 @@ package main
 
 import "fmt"
 
+type event struct {
+	coord int
+	delta int
+}
+
+func less(a, b event) bool {
+	if a.coord != b.coord {
+		return a.coord < b.coord
+	}
+	return a.delta > b.delta
+}
+
 func merge(intervals [][]int) [][]int {
 	if len(intervals) == 0 {
 		return [][]int{}
 	}
 
-	container := mergeAll(intervals)
-
-	delta := make(map[int]int, 2*len(intervals))
-	for _, iv := range intervals {
-		delta[iv[0]]++
-		delta[iv[1]]--
-	}
+	events := mergeAll(intervals)
 
 	result := [][]int{}
 	balance := 0
 	start := 0
-	for i, v := range container {
-		if i > 0 && container[i-1] == v {
-			continue
-		}
+
+	for _, ev := range events {
 		if balance == 0 {
-			start = v
+			start = ev.coord
 		}
-		balance += delta[v]
+		balance += ev.delta
 		if balance == 0 {
-			result = append(result, []int{start, v})
+			result = append(result, []int{start, ev.coord})
 		}
 	}
 	return result
 }
 
-func mergeArrays(nums1 []int, m int, nums2 []int, n int) {
+func mergeArrays(nums1 []event, m int, nums2 []event, n int) {
 	i := m - 1
 	j := n - 1
 	k := m + n - 1
 
 	for j >= 0 {
-		if i >= 0 && nums1[i] > nums2[j] {
+		if i >= 0 && !less(nums1[i], nums2[j]) {
 			nums1[k] = nums1[i]
 			i--
 		} else {
@@ -50,18 +54,15 @@ func mergeArrays(nums1 []int, m int, nums2 []int, n int) {
 	}
 }
 
-func mergeAll(intervals [][]int) []int {
+func mergeAll(intervals [][]int) []event {
 	total := 2 * len(intervals)
-	if total == 0 {
-		return []int{}
-	}
+	src := make([]event, total)
 
-	src := make([]int, total)
 	for i, iv := range intervals {
-		src[2*i] = iv[0]
-		src[2*i+1] = iv[1]
+		src[2*i] = event{coord: iv[0], delta: 1}
+		src[2*i+1] = event{coord: iv[1], delta: -1}
 	}
-	dst := make([]int, total)
+	dst := make([]event, total)
 
 	for width := 2; width < total; width *= 2 {
 		for left := 0; left < total; left += 2 * width {
@@ -82,6 +83,6 @@ func mergeAll(intervals [][]int) []int {
 }
 
 func main() {
-	intervals := [][]int{[]int{1, 3}, []int{2, 6}, []int{8, 10}, []int{15, 18}}
+	intervals := [][]int{{1, 3}, {2, 6}, {8, 10}, {15, 18}, {18, 18}}
 	fmt.Println(merge(intervals))
 }
